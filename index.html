@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChordPro → Текст</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; height: 180px; font-family: monospace; margin-bottom: 1rem; }
+    button { padding: 0.5rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; word-break: break-word; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>ChordPro → Простой текст</h1>
+  <p>Вставьте ChordPro-текст, нажмите кнопку — получите чистый текст с русскими названиями секций.</p>
+
+  <textarea id="input" placeholder="{title: Моя песня}
+{start_of_verse}
+[C]Текст [G]песни
+{end_of_verse}
+
+{start_of_chorus}
+[Am]Припев [F]вот
+{end_of_chorus}"></textarea>
+
+  <button id="convert">Перевести в текст</button>
+
+  <h2>Результат:</h2>
+  <pre id="output">Здесь появится текст…</pre>
+
+  <script type="module">
+    import { parse, renderText } from 'https://cdn.jsdelivr.net/npm/chordpro-core@0.4.0/+esm';
+
+    // Простые замены: что на что менять.
+    // Можете добавить свои строки по образцу.
+    const replacements = {
+      'Verse': 'Куплет',
+      'Chorus': 'Припев',
+      'Bridge': 'Бридж',
+      'Intro': 'Вступление',
+      'Outro': 'Концовка',
+    };
+
+    function applyReplacements(text) {
+      let result = text;
+      for (const [from, to] of Object.entries(replacements)) {
+        // Заменяем целые слова (чтобы «Verse» не задело «Verses» и т.п.)
+        result = result.replace(new RegExp(`\\b${from}\\b`, 'g'), to);
+      }
+      return result;
+    }
+
+    document.getElementById('convert').addEventListener('click', () => {
+      const source = document.getElementById('input').value;
+      if (!source.trim()) {
+        document.getElementById('output').textContent = 'Введите ChordPro-текст.';
+        return;
+      }
+
+      try {
+        const song = parse(source);
+        // renderText даёт моноширинный текст с аккордами над строками
+        let plain = renderText(song);
+        // Применяем русские замены
+        plain = applyReplacements(plain);
+        document.getElementById('output').textContent = plain;
+      } catch (err) {
+        document.getElementById('output').textContent = 'Ошибка: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
