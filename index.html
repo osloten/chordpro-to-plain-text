@@ -16,13 +16,25 @@
   <p>Вставьте ChordPro-текст, нажмите кнопку — получите чистый текст с русскими названиями секций.</p>
 
   <textarea id="input" placeholder="{title: Моя песня}
+{start_of_intro}
+[Am]Вступление [G]аккордами
+{end_of_intro}
+
 {start_of_verse}
 [C]Текст [G]песни
 {end_of_verse}
 
 {start_of_chorus}
-[Am]Припев [F]вот
-{end_of_chorus}"></textarea>
+[F]Припев [C]вот
+{end_of_chorus}
+
+{start_of_bridge}
+[G]Бридж [Am]посреди
+{end_of_bridge}
+
+{start_of_outro}
+[F]Концовка [C]вот
+{end_of_outro}"></textarea>
 
   <button id="convert">Перевести в текст</button>
 
@@ -30,10 +42,10 @@
   <pre id="output">Здесь появится текст…</pre>
 
   <script type="module">
-    import { parse, renderText } from 'https://cdn.jsdelivr.net/npm/chordpro-core@0.4.0/+esm';
+    import { parse, toSimpleText } from 'https://cdn.jsdelivr.net/npm/chordpro-core@0.4.0/+esm';
 
     // Простые замены: что на что менять.
-    // Можете добавить свои строки по образцу.
+    // Добавили Bridge, Intro и Outro.
     const replacements = {
       'Verse': 'Куплет',
       'Chorus': 'Припев',
@@ -45,7 +57,7 @@
     function applyReplacements(text) {
       let result = text;
       for (const [from, to] of Object.entries(replacements)) {
-        // Заменяем целые слова (чтобы «Verse» не задело «Verses» и т.п.)
+        // Заменяем целые слова, чтобы не задеть часть другого слова
         result = result.replace(new RegExp(`\\b${from}\\b`, 'g'), to);
       }
       return result;
@@ -60,8 +72,9 @@
 
       try {
         const song = parse(source);
-        // renderText даёт моноширинный текст с аккордами над строками
-        let plain = renderText(song);
+        // toSimpleText выводит секции как обычные заголовки:
+        // Verse, Chorus, Bridge, Intro, Outro и т.д.
+        let plain = toSimpleText(song);
         // Применяем русские замены
         plain = applyReplacements(plain);
         document.getElementById('output').textContent = plain;
